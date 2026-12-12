@@ -6,6 +6,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .models import StudentProfile, ChatHistory
 from django.contrib.auth.models import User
@@ -65,6 +66,13 @@ def get_response(request):
 # Student Registration/Login
 # -------------------------
 
+def _set_form_attributes(form, attributes):
+    for field in form.fields.values():
+        field.widget.attrs.pop("autofocus", None)
+    for field_name, field_attributes in attributes.items():
+        form.fields[field_name].widget.attrs.update(field_attributes)
+
+
 def register_view(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
@@ -79,9 +87,30 @@ def register_view(request):
             messages.error(request, "Please correct the error below.")
     else:
         form = UserCreationForm()
-    return render(request, 'registration.html', {'form': form})
+    _set_form_attributes(form, {
+        "username": {
+            "class": "auth-input",
+            "autocomplete": "username",
+            "placeholder": "Choose a username",
+        },
+        "password1": {
+            "class": "auth-input",
+            "autocomplete": "new-password",
+            "placeholder": "Create a password",
+        },
+        "password2": {
+            "class": "auth-input",
+            "autocomplete": "new-password",
+            "placeholder": "Confirm your password",
+        },
+    })
+    return render(request, 'registration.html', {
+        'form': form,
+        'active_tab': 'student-register',
+    })
 
 def login_view(request):
+    next_url = request.POST.get("next") or request.GET.get("next", "")
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
@@ -90,6 +119,15 @@ def login_view(request):
             user = authenticate(username=username, password=password)
             if user is not None:
                 login(request, user)
+                request.session.set_expiry(
+                    60 * 60 * 24 * 14 if request.POST.get("remember_me") else 0
+                )
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    return redirect(next_url)
                 return redirect('home')
             else:
                 messages.error(request, "Invalid username or password.")
@@ -97,7 +135,23 @@ def login_view(request):
             messages.error(request, "Invalid username or password.")
     else:
         form = AuthenticationForm()
-    return render(request, 'login.html', {'form': form})
+    _set_form_attributes(form, {
+        "username": {
+            "class": "auth-input",
+            "autocomplete": "username",
+            "placeholder": "Your username",
+        },
+        "password": {
+            "class": "auth-input",
+            "autocomplete": "current-password",
+            "placeholder": "Your password",
+        },
+    })
+    return render(request, 'login.html', {
+        'form': form,
+        'next': next_url,
+        'active_tab': 'student-login',
+    })
 
 def logout_view(request):
     logout(request)
@@ -112,12 +166,27 @@ def admin_required(user):
 
 def admin_login(request):
     form = AuthenticationForm(request, data=request.POST or None)
+    _set_form_attributes(form, {
+        "username": {
+            "class": "auth-input",
+            "autocomplete": "username",
+            "placeholder": "Administrator username",
+        },
+        "password": {
+            "class": "auth-input",
+            "autocomplete": "current-password",
+            "placeholder": "Administrator password",
+        },
+    })
     if request.method == "POST":
         if form.is_valid() and form.get_user().is_staff:
             login(request, form.get_user())
             return redirect('admin_dashboard')
         messages.error(request, "Invalid administrator username or password.")
-    return render(request, 'chatbot/admin_login.html', {'form': form})
+    return render(request, 'chatbot/admin_login.html', {
+        'form': form,
+        'active_tab': 'staff-login',
+    })
 
 def admin_logout(request):
     logout(request)

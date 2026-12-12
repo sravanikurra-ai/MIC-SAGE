@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>{% block title %}MIC Campus Guide | Account{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <script src="{% static 'js/auth.js' %}" defer></script>
+</head>
+<body class="auth-page">
+    <header class="auth-nav">
+        <a class="auth-brand" href="{% url 'landing' %}" aria-label="MIC Campus Guide home">
+            <span class="auth-brand-mark">M</span>
+            <span>MIC <span class="auth-brand-light">Campus Guide</span></span>
+        </a>
+        <a class="auth-back-link" href="{% url 'landing' %}">Back to campus guide <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="auth-layout">
+        <aside class="auth-visual" aria-label="MIC College campus">
+            <img src="{% static 'img/mic-campus.png' %}" alt="">
+            <div class="auth-visual-shade"></div>
+            <div class="auth-visual-content">
+                <span class="auth-visual-label">DVR &amp; Dr. HS MIC College of Technology</span>
+                <h1>Campus life,<br>made a little <span>easier.</span></h1>
+                <p>Find college information and helpful campus resources in one welcoming place.</p>
+                <div class="auth-visual-footer">
+                    <span class="auth-live-dot" aria-hidden="true"></span>
+                    <span>Kanchikacherla, Andhra Pradesh</span>
+                </div>
+            </div>
+        </aside>
+
+        <section class="auth-main" aria-labelledby="auth-heading">
+            <div class="auth-card">
+                <div class="auth-card-top">
+                    <span class="auth-kicker">{% block kicker %}MIC ACCOUNT PORTAL{% endblock %}</span>
+                    <a href="https://www.mictech.edu.in/" target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span></a>
+                </div>
+
+                <h2 class="auth-title" id="auth-heading">{% block heading %}{% endblock %}</h2>
+                <p class="auth-intro">{% block intro %}{% endblock %}</p>
+
+                <nav class="auth-tabs" aria-label="Account navigation" data-current-tab="{{ active_tab }}">
+                    <a class="auth-tab{% if active_tab == 'student-login' %} is-active{% endif %}" href="{% url 'login' %}"{% if active_tab == 'student-login' %} aria-current="page"{% endif %}>Student sign in</a>
+                    <a class="auth-tab{% if active_tab == 'student-register' %} is-active{% endif %}" href="{% url 'registration' %}"{% if active_tab == 'student-register' %} aria-current="page"{% endif %}>Create account</a>
+                    <a class="auth-tab{% if active_tab == 'staff-login' %} is-active{% endif %}" href="{% url 'admin_login' %}"{% if active_tab == 'staff-login' %} aria-current="page"{% endif %}>Staff portal</a>
+                </nav>
+
+                {% if messages %}
+                    <div class="auth-messages" aria-live="polite">
+                        {% for message in messages %}
+                            <p class="auth-message auth-message--{{ message.tags }}" role="status">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block auth_form %}{% endblock %}
+            </div>
+            <footer class="auth-footer">Need help? <a href="https://www.mictech.edu.in/contact" target="_blank" rel="noopener noreferrer">Contact MIC College</a></footer>
+        </section>
+    </main>
+</body>
+</html>

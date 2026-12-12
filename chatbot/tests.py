@@ -67,3 +67,41 @@ class CampusGuideTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="admin").exists())
+
+    def test_account_pages_share_accessible_role_tabs(self):
+        for route, current_tab in (
+            ("login", "student-login"),
+            ("registration", "student-register"),
+            ("admin_login", "staff-login"),
+        ):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'aria-label="Account navigation"')
+                self.assertContains(response, f'data-current-tab="{current_tab}"')
+                self.assertNotContains(response, "autofocus")
+
+    def test_student_login_remember_option_extends_session_and_honors_safe_next(self):
+        user = User.objects.create_user(username="student", password="test-password")
+
+        response = self.client.post(
+            reverse("login") + "?next=/student-area/",
+            {"username": "student", "password": "test-password", "remember_me": "on"},
+        )
+
+        self.assertRedirects(response, "/student-area/", fetch_redirect_response=False)
+        self.assertGreater(self.client.session.get_expiry_age(), 13 * 24 * 60 * 60)
+
+    def test_student_login_rejects_external_next_url(self):
+        User.objects.create_user(username="student", password="test-password")
+
+        response = self.client.post(
+            reverse("login"),
+            {
+                "username": "student",
+                "password": "test-password",
+                "next": "https://example.com/",
+            },
+        )
+
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)

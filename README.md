@@ -34,6 +34,8 @@ python manage.py createsuperuser
 
 The custom administrator login only accepts existing staff accounts; no default admin credentials are configured.
 
+Student sign-in, registration, and staff access use a shared account navigation. Student sign-in can keep a session for 14 days when requested; otherwise it ends when the browser closes. Passwords can be revealed while entering them, and registration continues to enforce Django's server-side password rules.
+
 ## Official information sources
 
 - [MIC official website](https://www.mictech.edu.in/)
