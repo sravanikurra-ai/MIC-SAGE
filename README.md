@@ -26,13 +26,16 @@ The free service uses SQLite on ephemeral storage. User accounts and chat histor
 
 Set `DJANGO_ALLOWED_HOSTS` to the deployed host if it is not a `*.onrender.com` domain. Keep `DJANGO_DEBUG=false` and never commit `.env` files or database files.
 
-To create an administrator after deployment, open the Render service shell and run:
+### Create the first administrator on the free Render plan
 
-```text
-python manage.py createsuperuser
-```
+Free Render web services do not provide Shell or SSH access. To create an admin without putting credentials in source control:
 
-The custom administrator login only accepts existing staff accounts; no default admin credentials are configured.
+1. In the Render Dashboard, open the `mic-sage` service and go to **Environment**.
+2. Add `MIC_ADMIN_USERNAME` and `MIC_ADMIN_PASSWORD`; optionally add `MIC_ADMIN_EMAIL`. Set a strong, unique password directly in Render and never share it in chat.
+3. Save changes and wait for the service to redeploy. On startup, migrations run first and the bootstrap command creates the staff superuser if it does not already exist.
+4. Sign in at `/admin-login/` with the exact username and password you configured.
+
+The bootstrap command is a no-op when the variables are unset, never logs the password, does not overwrite existing staff passwords, and refuses to promote an existing student account. Keep these environment variables configured on the free plan: if its ephemeral SQLite database is reset, startup can recreate the admin. This does not make student or chat data persistent.
 
 Student sign-in, registration, and staff access use a shared account navigation. Student sign-in can keep a session for 14 days when requested; otherwise it ends when the browser closes. Passwords can be revealed while entering them, and registration continues to enforce Django's server-side password rules.
 

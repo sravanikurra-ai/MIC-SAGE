@@ -1,4 +1,8 @@
+import os
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
+from django.core.management import call_command, CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -67,6 +71,67 @@ class CampusGuideTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="admin").exists())
+
+    def test_admin_bootstrap_skips_when_environment_is_unset(self):
+        with patch.dict(os.environ, {
+            "MIC_ADMIN_USERNAME": "",
+            "MIC_ADMIN_EMAIL": "",
+            "MIC_ADMIN_PASSWORD": "",
+        }):
+            call_command("bootstrap_admin", verbosity=0)
+
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_admin_bootstrap_requires_a_username_and_password(self):
+        with patch.dict(os.environ, {
+            "MIC_ADMIN_USERNAME": "mic-staff",
+            "MIC_ADMIN_EMAIL": "",
+            "MIC_ADMIN_PASSWORD": "",
+        }):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", verbosity=0)
+
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_admin_bootstrap_creates_a_staff_superuser_from_environment(self):
+        credentials = {
+            "MIC_ADMIN_USERNAME": "mic-staff",
+            "MIC_ADMIN_EMAIL": "staff@example.edu",
+            "MIC_ADMIN_PASSWORD": "A-strong-uncommon-password-2026",
+        }
+        with patch.dict(os.environ, credentials):
+            call_command("bootstrap_admin", verbosity=0)
+
+        user = User.objects.get(username="mic-staff")
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password(credentials["MIC_ADMIN_PASSWORD"]))
+        response = self.client.post(
+            reverse("admin_login"),
+            {
+                "username": credentials["MIC_ADMIN_USERNAME"],
+                "password": credentials["MIC_ADMIN_PASSWORD"],
+            },
+        )
+        self.assertRedirects(
+            response,
+            reverse("admin_dashboard"),
+            fetch_redirect_response=False,
+        )
+
+    def test_admin_bootstrap_does_not_promote_a_student_account(self):
+        student = User.objects.create_user(username="existing-student")
+        credentials = {
+            "MIC_ADMIN_USERNAME": student.username,
+            "MIC_ADMIN_PASSWORD": "A-strong-uncommon-password-2026",
+        }
+
+        with patch.dict(os.environ, credentials):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", verbosity=0)
+
+        student.refresh_from_db()
+        self.assertFalse(student.is_staff)
 
     def test_account_pages_share_accessible_role_tabs(self):
         for route, current_tab in (
