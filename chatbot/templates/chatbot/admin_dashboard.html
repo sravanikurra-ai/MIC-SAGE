@@ -1,95 +1,88 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% extends "chatbot/staff_base.html" %}
 
-<head>
-    <meta charset="utf-8">
-    <title>Login</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
+{% block title %}Overview | MIC Campus Guide{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block subtitle %}A clear view of student support activity and campus feedback.{% endblock %}
+{% block page_action %}<a class="admin-button" href="{% url 'add_user' %}"><span aria-hidden="true">＋</span> Add a student</a>{% endblock %}
 
-    <!-- Favicon -->
-    <link href="{% static 'img/favicon.svg' %}" rel="icon" type="image/svg+xml">
+{% block content %}
+<section class="admin-stats" aria-label="Campus guide statistics">
+    <article class="admin-stat">
+        <span class="admin-stat-label">Registered students</span>
+        <strong class="admin-stat-value">{{ total_users }}</strong>
+        <span class="admin-stat-note">Student profiles</span>
+    </article>
+    <article class="admin-stat">
+        <span class="admin-stat-label">Chat conversations</span>
+        <strong class="admin-stat-value">{{ total_chats }}</strong>
+        <span class="admin-stat-note">Saved for signed-in users</span>
+    </article>
+    <article class="admin-stat">
+        <span class="admin-stat-label">Feedback received</span>
+        <strong class="admin-stat-value">{{ feedback_summary.total }}</strong>
+        <span class="admin-stat-note">Anonymous by default</span>
+    </article>
+    <article class="admin-stat">
+        <span class="admin-stat-label">Average rating</span>
+        <strong class="admin-stat-value">{{ feedback_summary.average_rating|floatformat:1 }}<span style="font-size:15px;color:#af8432"> / 5</span></strong>
+        <span class="admin-stat-note">Across submitted feedback</span>
+    </article>
+</section>
 
-    <!-- Google Web Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Ubuntu:wght@500;700&display=swap"
-        rel="stylesheet">
-
-    <!-- Icon Font Stylesheet -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Libraries Stylesheet -->
-    <link href="{% static 'lib/animate/animate.min.css' %}" rel="stylesheet">
-    <link href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}" rel="stylesheet">
-
-    <!-- Customized Bootstrap Stylesheet -->
-    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
-
-    <!-- Template Stylesheet -->
-    <link href="{% static 'css/style.css' %}" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-
-<body>
-
-    <!-- Navbar Start -->
-    <div class="container-fluid sticky-top">
-        <div class="container">
-            <nav class="navbar navbar-expand-lg navbar-dark p-0">
-                <a href="#" class="navbar-brand">
-                    <h1 class="text-white" style="margin-top: 30px; margin-left: -30px;">COLLEGE<span class="text-dark"> </span>HELPDESK</h1>
-                </a>
-                <button type="button" class="navbar-toggler ms-auto me-0" data-bs-toggle="collapse"
-                    data-bs-target="#navbarCollapse">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarCollapse">
-                    <div class="navbar-nav ms-auto">
-                        <a href="{% url 'admin_dashboard' %}" class="nav-item nav-link active">Dashboard</a>
-                        <a href="{% url 'admin_users' %}" class="nav-item nav-link">Users</a>
-                        <a href="{% url 'admin_chats' %}" class="nav-item nav-link">Chat History</a>
-                        <a href="{% url 'add_user' %}" class="nav-item nav-link">Add User</a>
-                        <a href="{% url 'admin_logout' %}" class="nav-item nav-link">Logout</a>
-                    </div>
-                </div>
-            </nav>
-        </div>
-    </div>
-    <!-- Navbar End -->
-
-
-    <!-- Hero Start -->
-    <div class="container-fluid pt-5 bg-primary hero-header mb-5" style="height: 700px;">
-        <div class="container pt-5">
-            <div class="row g-5 pt-5">
-                <div class="col-lg-6 align-self-center text-center text-lg-start mb-lg-5">
-                    <div class="container mt-5" style="margin-left:400px; background-color: white; width: 400px; padding:50px 50px; border-radius:30px;">
-    <h2>Admin Dashboard</h2>
-<p>Total Users: {{ total_users }}</p>
-<p>Total Chats: {{ total_chats }}</p>
-  </div>
-                </div>
+<div class="admin-grid-two">
+    <section class="admin-panel" aria-labelledby="sentiment-heading">
+        <div class="admin-panel-heading">
+            <div>
+                <h2 id="sentiment-heading">Feedback sentiment</h2>
+                <p>Local NLP overview of written comments.</p>
             </div>
+            <a class="admin-text-link" href="{% url 'admin_feedback' %}">Review all ↗</a>
         </div>
-    </div>
-    <!-- Hero End -->
+        {% if feedback_summary.total %}
+            <div class="admin-sentiment-list">
+                {% for sentiment in sentiment_breakdown %}
+                    <div class="admin-sentiment-row">
+                        <span class="admin-sentiment-label">{{ sentiment.label }}</span>
+                        <div class="admin-progress admin-progress--{{ sentiment.key }}" role="progressbar" aria-label="{{ sentiment.label }} feedback" aria-valuenow="{{ sentiment.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                            <span style="width: {{ sentiment.percentage }}%"></span>
+                        </div>
+                        <span class="admin-sentiment-count">{{ sentiment.count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <p class="admin-nlp-note">{{ feedback_summary.unscored }} rating-only submission{{ feedback_summary.unscored|pluralize }} not scored. Sentiment is an approximate English-language signal, not a judgment of an individual student.</p>
+        {% else %}
+            <p class="admin-empty">Feedback insights will appear after the first submission.</p>
+        {% endif %}
+    </section>
 
-
-    <!-- JavaScript Libraries -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'lib/wow/wow.min.js' %}"></script>
-    <script src="{% static 'lib/easing/easing.min.js' %}"></script>
-    <script src="{% static 'lib/waypoints/waypoints.min.js' %}"></script>
-    <script src="{% static 'lib/counterup/counterup.min.js' %}"></script>
-    <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
-
-    <!-- Template Javascript -->
-    <script src="{% static 'js/main.js' %}"></script>
-</body>
-
-</html>
+    <section class="admin-panel" aria-labelledby="recent-feedback-heading">
+        <div class="admin-panel-heading">
+            <div>
+                <h2 id="recent-feedback-heading">Latest feedback</h2>
+                <p>Recent ratings and comments from visitors.</p>
+            </div>
+            <a class="admin-text-link" href="{% url 'admin_feedback' %}">Open inbox ↗</a>
+        </div>
+        {% if recent_feedback %}
+            <div class="admin-feedback-preview">
+                {% for feedback in recent_feedback %}
+                    <article class="admin-feedback-item">
+                        <div class="admin-feedback-meta">
+                            <span class="admin-feedback-stars" aria-label="{{ feedback.rating }} out of 5 stars">{{ feedback.rating }}/5 ★</span>
+                            <time>{{ feedback.created_at|date:"M j, Y" }}</time>
+                        </div>
+                        <p class="admin-feedback-comment">{{ feedback.comment|default:"Rating only — no comment provided."|truncatechars:150 }}</p>
+                        <div class="admin-feedback-byline">
+                            <span class="admin-badge admin-badge--{{ feedback.sentiment }}">{{ feedback.get_sentiment_display }}</span>
+                            <span>{% if feedback.user %}{{ feedback.user.username }}{% else %}Anonymous{% endif %}</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="admin-empty">No feedback has been submitted yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

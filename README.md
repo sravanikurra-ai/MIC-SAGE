@@ -4,6 +4,8 @@ A Django-based information assistant for DVR & Dr. HS MIC College of Technology.
 
 The assistant uses curated FAQ intent matching; it is not connected to a generative AI model. It avoids inventing current admissions, fee, exam, results, or placement information and directs users to official sources.
 
+Visitors can leave an anonymous rating and optional comment. Signed-in users can opt in to linking their account for follow-up. The staff dashboard uses local VADER NLP to estimate English-comment sentiment; feedback text is not sent to an external AI service.
+
 ## Run locally (Windows)
 
 From the project directory:
@@ -38,6 +40,8 @@ Free Render web services do not provide Shell or SSH access. To create an admin 
 The bootstrap command is a no-op when the variables are unset, never logs the password, does not overwrite existing staff passwords, and refuses to promote an existing student account. Keep these environment variables configured on the free plan: if its ephemeral SQLite database is reset, startup can recreate the admin. This does not make student or chat data persistent.
 
 Student sign-in, registration, and staff access use a shared account navigation. Student sign-in can keep a session for 14 days when requested; otherwise it ends when the browser closes. Passwords can be revealed while entering them, and registration continues to enforce Django's server-side password rules.
+
+The staff workspace includes tabbed student, conversation, and feedback views. Feedback summaries show ratings and approximate sentiment categories; staff should read comments directly rather than treat automated sentiment as authoritative.
 
 ## Official information sources
 

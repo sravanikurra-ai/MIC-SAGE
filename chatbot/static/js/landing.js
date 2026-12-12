@@ -4,6 +4,7 @@
     const messages = document.getElementById("chat-messages");
     const menuToggle = document.querySelector(".menu-toggle");
     const navLinks = document.getElementById("site-menu");
+    const feedbackSection = document.getElementById("feedback");
 
     if (menuToggle && navLinks) {
         menuToggle.addEventListener("click", () => {
@@ -17,6 +18,10 @@
                 navLinks.classList.remove("is-open");
             }
         });
+    }
+
+    if (feedbackSection && feedbackSection.querySelector(".feedback-message--error")) {
+        feedbackSection.scrollIntoView({ block: "center" });
     }
 
     if (!form || !input || !messages) return;

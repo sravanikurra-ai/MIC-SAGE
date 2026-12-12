@@ -34,4 +34,6 @@ urlpatterns = [
     path('admin-chats/', views.admin_chats, name='admin_chats'),
     path('admin-add-user/', views.add_user, name='add_user'),
     path("get-response/", views.get_response, name="get_response"),
+    path("feedback/", views.submit_feedback, name="submit_feedback"),
+    path("admin-feedback/", views.admin_feedback, name="admin_feedback"),
 ]

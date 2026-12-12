@@ -1,14 +1,19 @@
 import json
 import os
 import re
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, Q
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.urls import reverse
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-from .models import StudentProfile, ChatHistory
+from .feedback_analysis import analyze_feedback_comment
+from .forms import FeedbackForm
+from .models import StudentProfile, ChatHistory, Feedback
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required, user_passes_test
 
@@ -17,7 +22,36 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 # -------------------------
 
 def landing(request):
-    return render(request, 'landing.html')
+    return render(request, 'landing.html', {'feedback_form': FeedbackForm()})
+
+
+@require_POST
+def submit_feedback(request):
+    form = FeedbackForm(request.POST)
+    if not form.is_valid():
+        return render(
+            request,
+            'landing.html',
+            {'feedback_form': form},
+            status=400,
+        )
+
+    comment = form.cleaned_data["comment"]
+    sentiment, sentiment_score = analyze_feedback_comment(comment)
+    feedback_user = (
+        request.user
+        if request.user.is_authenticated and form.cleaned_data["include_followup"]
+        else None
+    )
+    Feedback.objects.create(
+        user=feedback_user,
+        rating=form.cleaned_data["rating"],
+        comment=comment,
+        sentiment=sentiment,
+        sentiment_score=sentiment_score,
+    )
+    messages.success(request, "Thanks for helping us improve the MIC Campus Guide.")
+    return redirect(f"{reverse('landing')}#feedback")
 
 @login_required
 def home(request):
@@ -196,17 +230,74 @@ def admin_logout(request):
 def admin_dashboard(request):
     total_users = StudentProfile.objects.count()
     total_chats = ChatHistory.objects.count()
-    return render(request, 'chatbot/admin_dashboard.html', {'total_users': total_users, 'total_chats': total_chats})
+    feedback_summary = Feedback.objects.aggregate(
+        total=Count("id"),
+        average_rating=Avg("rating"),
+        positive=Count("id", filter=Q(sentiment=Feedback.Sentiment.POSITIVE)),
+        neutral=Count("id", filter=Q(sentiment=Feedback.Sentiment.NEUTRAL)),
+        negative=Count("id", filter=Q(sentiment=Feedback.Sentiment.NEGATIVE)),
+        unscored=Count("id", filter=Q(sentiment=Feedback.Sentiment.UNSCORED)),
+    )
+    feedback_summary["average_rating"] = feedback_summary["average_rating"] or 0
+    sentiment_breakdown = []
+    for sentiment, label in Feedback.Sentiment.choices:
+        if sentiment == Feedback.Sentiment.UNSCORED:
+            continue
+        count = feedback_summary[sentiment]
+        total = feedback_summary["total"]
+        sentiment_breakdown.append({
+            "key": sentiment,
+            "label": label,
+            "count": count,
+            "percentage": round(count * 100 / total) if total else 0,
+        })
+    recent_feedback = Feedback.objects.select_related("user")[:5]
+    return render(request, 'chatbot/admin_dashboard.html', {
+        'active_tab': 'dashboard',
+        'total_users': total_users,
+        'total_chats': total_chats,
+        'feedback_summary': feedback_summary,
+        'sentiment_breakdown': sentiment_breakdown,
+        'recent_feedback': recent_feedback,
+    })
 
 @user_passes_test(admin_required, login_url='admin_login')
 def admin_users(request):
-    users = StudentProfile.objects.all()
-    return render(request, 'chatbot/admin_users.html', {'users': users})
+    users = StudentProfile.objects.select_related("user").all()
+    return render(request, 'chatbot/admin_users.html', {
+        'active_tab': 'users',
+        'users': users,
+    })
 
 @user_passes_test(admin_required, login_url='admin_login')
 def admin_chats(request):
-    chats = ChatHistory.objects.all().order_by('-timestamp')
-    return render(request, 'chatbot/admin_chats.html', {'chats': chats})
+    chats = ChatHistory.objects.select_related("user").all()
+    return render(request, 'chatbot/admin_chats.html', {
+        'active_tab': 'chats',
+        'chats': chats,
+    })
+
+
+@user_passes_test(admin_required, login_url='admin_login')
+def admin_feedback(request):
+    feedback_page = Paginator(
+        Feedback.objects.select_related("user").all(),
+        20,
+    ).get_page(request.GET.get("page"))
+    summary = Feedback.objects.aggregate(
+        total=Count("id"),
+        average_rating=Avg("rating"),
+        positive=Count("id", filter=Q(sentiment=Feedback.Sentiment.POSITIVE)),
+        neutral=Count("id", filter=Q(sentiment=Feedback.Sentiment.NEUTRAL)),
+        negative=Count("id", filter=Q(sentiment=Feedback.Sentiment.NEGATIVE)),
+        unscored=Count("id", filter=Q(sentiment=Feedback.Sentiment.UNSCORED)),
+    )
+    summary["average_rating"] = summary["average_rating"] or 0
+    return render(request, "chatbot/admin_feedback.html", {
+        "active_tab": "feedback",
+        "feedback_page": feedback_page,
+        "summary": summary,
+    })
 
 @user_passes_test(admin_required, login_url='admin_login')
 def add_user(request):
@@ -227,7 +318,7 @@ def add_user(request):
             messages.success(request, "User added successfully")
             return redirect('admin_users')
 
-    return render(request, 'chatbot/add_user.html')
+    return render(request, 'chatbot/add_user.html', {'active_tab': 'add-user'})
 
 
 def about(request):

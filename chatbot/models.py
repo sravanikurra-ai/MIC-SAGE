@@ -18,3 +18,42 @@ class ChatHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.username} at {self.timestamp}"
+
+
+class Feedback(models.Model):
+    class Sentiment(models.TextChoices):
+        POSITIVE = "positive", "Positive"
+        NEUTRAL = "neutral", "Neutral"
+        NEGATIVE = "negative", "Negative"
+        UNSCORED = "unscored", "Not analyzed"
+
+    RATING_CHOICES = [
+        (1, "1 star"),
+        (2, "2 stars"),
+        (3, "3 stars"),
+        (4, "4 stars"),
+        (5, "5 stars"),
+    ]
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="campus_feedback",
+    )
+    rating = models.PositiveSmallIntegerField(choices=RATING_CHOICES)
+    comment = models.TextField(blank=True)
+    sentiment = models.CharField(
+        max_length=12,
+        choices=Sentiment.choices,
+        default=Sentiment.UNSCORED,
+    )
+    sentiment_score = models.FloatField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_rating_display()} feedback ({self.created_at:%Y-%m-%d})"

@@ -1,0 +1,72 @@
+{% extends "chatbot/staff_base.html" %}
+
+{% block title %}Feedback inbox | MIC Campus Guide{% endblock %}
+{% block heading %}Feedback inbox{% endblock %}
+{% block subtitle %}Understand ratings and suggestions shared by students and visitors.{% endblock %}
+
+{% block content %}
+<section class="admin-stats" aria-label="Feedback summary">
+    <article class="admin-stat">
+        <span class="admin-stat-label">Submissions</span>
+        <strong class="admin-stat-value">{{ summary.total }}</strong>
+        <span class="admin-stat-note">Anonymous by default</span>
+    </article>
+    <article class="admin-stat">
+        <span class="admin-stat-label">Average rating</span>
+        <strong class="admin-stat-value">{{ summary.average_rating|floatformat:1 }}<span style="font-size:15px;color:#af8432"> / 5</span></strong>
+        <span class="admin-stat-note">From all submissions</span>
+    </article>
+    <article class="admin-stat">
+        <span class="admin-stat-label">Positive comments</span>
+        <strong class="admin-stat-value">{{ summary.positive }}</strong>
+        <span class="admin-stat-note">VADER sentiment estimate</span>
+    </article>
+    <article class="admin-stat">
+        <span class="admin-stat-label">Needs attention</span>
+        <strong class="admin-stat-value">{{ summary.negative }}</strong>
+        <span class="admin-stat-note">Negative sentiment estimate</span>
+    </article>
+</section>
+
+<p class="admin-notice"><strong>Local NLP analysis:</strong> VADER labels English comments as positive, neutral, or negative. This is an approximate, automated signal—not a decision about a person or a substitute for reading feedback.</p>
+
+<section class="admin-table-panel" aria-label="Submitted feedback">
+    {% if feedback_page.object_list %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Submitted</th><th>Rating</th><th>Comment</th><th>NLP sentiment</th><th>Attribution</th></tr>
+                </thead>
+                <tbody>
+                    {% for feedback in feedback_page %}
+                        <tr>
+                            <td>{{ feedback.created_at|date:"M j, Y" }}<span class="admin-table-muted">{{ feedback.created_at|date:"P" }}</span></td>
+                            <td class="admin-table-primary">{{ feedback.rating }}/5 ★</td>
+                            <td class="admin-table-message">{{ feedback.comment|default:"Rating only — no comment provided." }}</td>
+                            <td><span class="admin-badge admin-badge--{{ feedback.sentiment }}">{{ feedback.get_sentiment_display }}</span></td>
+                            <td>{% if feedback.user %}{{ feedback.user.username }}{% else %}<span class="admin-badge">Anonymous</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if feedback_page.paginator.num_pages > 1 %}
+            <nav class="admin-pagination" aria-label="Feedback pages">
+                {% if feedback_page.has_previous %}
+                    <a class="admin-page-link" href="?page={{ feedback_page.previous_page_number }}">← Previous</a>
+                {% else %}
+                    <span class="admin-page-link" aria-disabled="true">← Previous</span>
+                {% endif %}
+                <span class="admin-page-number">Page {{ feedback_page.number }} of {{ feedback_page.paginator.num_pages }}</span>
+                {% if feedback_page.has_next %}
+                    <a class="admin-page-link" href="?page={{ feedback_page.next_page_number }}">Next →</a>
+                {% else %}
+                    <span class="admin-page-link" aria-disabled="true">Next →</span>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p class="admin-empty">No feedback yet. Submissions from the public landing page will appear here.</p>
+    {% endif %}
+</section>
+{% endblock %}

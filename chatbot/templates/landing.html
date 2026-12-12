@@ -150,6 +150,63 @@
             </div>
         </section>
 
+        <section class="feedback-section" id="feedback">
+            <div class="shell feedback-layout">
+                <div class="feedback-copy">
+                    <p class="eyebrow">YOUR FEEDBACK MATTERS</p>
+                    <h2>Help us make<br>the guide <span>better.</span></h2>
+                    <p>Share a quick rating or tell us what would make the MIC Campus Guide more useful for you.</p>
+                    <div class="feedback-privacy">
+                        <span aria-hidden="true">✳</span>
+                        <p><strong>Private by design</strong><small>Feedback is analyzed locally. It is anonymous unless you choose to attach your signed-in account.</small></p>
+                    </div>
+                </div>
+                <div class="feedback-card">
+                    <div class="feedback-card-heading">
+                        <div><strong>Share your experience</strong><small>Every suggestion helps us improve.</small></div>
+                        <span class="feedback-nlp-tag">LOCAL NLP</span>
+                    </div>
+                    {% if messages %}
+                        <div class="feedback-messages" aria-live="polite">
+                            {% for message in messages %}
+                                <p class="feedback-message feedback-message--{{ message.tags }}" role="status">{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if feedback_form.errors %}
+                        <div class="feedback-message feedback-message--error" role="alert">
+                            <strong>Please review your feedback:</strong>
+                            {% if feedback_form.rating.errors %}<span>{{ feedback_form.rating.errors|join:", " }}</span>{% endif %}
+                            {% if feedback_form.comment.errors %}<span>{{ feedback_form.comment.errors|join:", " }}</span>{% endif %}
+                        </div>
+                    {% endif %}
+                    <form class="feedback-form" method="post" action="{% url 'submit_feedback' %}">
+                        {% csrf_token %}
+                        <div class="feedback-field">
+                            <label for="{{ feedback_form.rating.id_for_label }}">How was your experience?</label>
+                            {{ feedback_form.rating }}
+                            <small>1 = needs improvement · 5 = excellent</small>
+                        </div>
+                        <div class="feedback-field">
+                            <label for="{{ feedback_form.comment.id_for_label }}">Your suggestion <span>(optional)</span></label>
+                            {{ feedback_form.comment }}
+                            <small>Up to 1,000 characters. Please don’t include passwords or private exam information.</small>
+                        </div>
+                        {% if user.is_authenticated %}
+                            <label class="feedback-opt-in">
+                                {{ feedback_form.include_followup }}
+                                <span>Allow the MIC team to associate my account for follow-up.</span>
+                            </label>
+                        {% else %}
+                            <p class="feedback-anonymous">No account needed. Your feedback is anonymous.</p>
+                        {% endif %}
+                        <button class="button button-dark feedback-submit" type="submit">Send feedback <span aria-hidden="true">→</span></button>
+                    </form>
+                    <p class="feedback-analysis-note">Written comments receive an approximate English-language sentiment score using VADER. It is a helpful signal, not a judgment of a person.</p>
+                </div>
+            </div>
+        </section>
+
         <section class="contact-section shell" id="contact">
             <div class="contact-copy">
                 <p class="eyebrow">NEED A REAL PERSON?</p><h2>We're here<br>to <span>help.</span></h2>

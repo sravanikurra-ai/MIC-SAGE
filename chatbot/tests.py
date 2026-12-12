@@ -6,7 +6,7 @@ from django.core.management import call_command, CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import ChatHistory
+from .models import ChatHistory, Feedback
 
 
 @override_settings(
@@ -62,6 +62,76 @@ class CampusGuideTests(TestCase):
         response = self.client.get(reverse("get_response"), {"message": "hello"})
 
         self.assertEqual(response.status_code, 405)
+
+    def test_anonymous_feedback_is_saved_and_analyzed_locally(self):
+        response = self.client.post(
+            reverse("submit_feedback"),
+            {
+                "rating": "5",
+                "comment": "The campus guide is wonderful and very helpful!",
+            },
+        )
+
+        self.assertRedirects(response, "/#feedback", fetch_redirect_response=False)
+        feedback = Feedback.objects.get()
+        self.assertIsNone(feedback.user)
+        self.assertEqual(feedback.rating, 5)
+        self.assertEqual(feedback.sentiment, Feedback.Sentiment.POSITIVE)
+        self.assertGreater(feedback.sentiment_score, 0)
+
+    def test_feedback_only_includes_a_signed_in_user_when_they_opt_in(self):
+        user = User.objects.create_user(username="student", password="test-password")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("submit_feedback"),
+            {"rating": "4", "comment": "Good information."},
+        )
+        self.client.post(
+            reverse("submit_feedback"),
+            {
+                "rating": "2",
+                "comment": "The results information is confusing.",
+                "include_followup": "on",
+            },
+        )
+
+        self.assertIsNone(Feedback.objects.get(rating=4).user)
+        self.assertEqual(Feedback.objects.get(rating=2).user, user)
+
+    def test_feedback_rejects_invalid_rating_and_oversized_comments(self):
+        response = self.client.post(
+            reverse("submit_feedback"),
+            {"rating": "6", "comment": "x" * 1001},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Feedback.objects.count(), 0)
+
+    def test_admin_feedback_is_staff_only_and_paginated(self):
+        response = self.client.get(reverse("admin_feedback"))
+        self.assertRedirects(
+            response,
+            f"{reverse('admin_login')}?next={reverse('admin_feedback')}",
+            fetch_redirect_response=False,
+        )
+
+        staff_user = User.objects.create_user(
+            username="staff",
+            password="staff-password",
+            is_staff=True,
+        )
+        Feedback.objects.bulk_create([
+            Feedback(rating=5, comment="Useful guide", sentiment=Feedback.Sentiment.POSITIVE)
+            for _ in range(21)
+        ])
+        self.client.force_login(staff_user)
+
+        response = self.client.get(reverse("admin_feedback"), {"page": "2"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Page 2 of 2")
+        self.assertContains(response, 'aria-current="page"')
 
     def test_admin_login_does_not_create_default_admin_account(self):
         response = self.client.post(

@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>{% block title %}MIC Campus Guide | Staff{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body class="admin-page">
+    <header class="admin-header">
+        <div class="admin-header-main">
+            <a class="admin-brand" href="{% url 'admin_dashboard' %}">
+                <span class="admin-brand-mark">M</span>
+                <span class="admin-brand-name">MIC Campus Guide<small>STAFF WORKSPACE</small></span>
+            </a>
+            <div class="admin-account">
+                <span class="admin-account-avatar">{{ request.user.username|first|upper }}</span>
+                <span class="admin-account-name">{{ request.user.username }}</span>
+                <a class="admin-logout" href="{% url 'admin_logout' %}">Sign out <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+        <nav class="admin-tabs" aria-label="Staff navigation">
+            <a class="admin-tab{% if active_tab == 'dashboard' %} is-active{% endif %}" href="{% url 'admin_dashboard' %}"{% if active_tab == 'dashboard' %} aria-current="page"{% endif %}><span aria-hidden="true">◫</span>Overview</a>
+            <a class="admin-tab{% if active_tab == 'users' %} is-active{% endif %}" href="{% url 'admin_users' %}"{% if active_tab == 'users' %} aria-current="page"{% endif %}><span aria-hidden="true">♙</span>Students</a>
+            <a class="admin-tab{% if active_tab == 'chats' %} is-active{% endif %}" href="{% url 'admin_chats' %}"{% if active_tab == 'chats' %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Conversations</a>
+            <a class="admin-tab{% if active_tab == 'feedback' %} is-active{% endif %}" href="{% url 'admin_feedback' %}"{% if active_tab == 'feedback' %} aria-current="page"{% endif %}><span aria-hidden="true">✳</span>Feedback</a>
+            <a class="admin-tab{% if active_tab == 'add-user' %} is-active{% endif %}" href="{% url 'add_user' %}"{% if active_tab == 'add-user' %} aria-current="page"{% endif %}><span aria-hidden="true">＋</span>Add student</a>
+            <a class="admin-site-link" href="{% url 'landing' %}">View public site <span aria-hidden="true">↗</span></a>
+        </nav>
+    </header>
+
+    <main class="admin-main">
+        <div class="admin-page-heading">
+            <div>
+                <p class="admin-eyebrow">MIC COLLEGE SUPPORT</p>
+                <h1>{% block heading %}Staff workspace{% endblock %}</h1>
+                <p>{% block subtitle %}Manage campus guide activity and student feedback.{% endblock %}</p>
+            </div>
+            {% block page_action %}{% endblock %}
+        </div>
+
+        {% if messages %}
+            <div class="admin-alerts" aria-live="polite">
+                {% for message in messages %}
+                    <p class="admin-alert admin-alert--{{ message.tags }}" role="status">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="admin-footer">
+        <span>MIC Campus Guide</span>
+        <span>Staff workspace · Keep student information confidential</span>
+    </footer>
+</body>
+</html>
