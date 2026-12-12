@@ -1,0 +1,165 @@
+import json
+import os
+import re
+from django.http import JsonResponse
+from django.shortcuts import render, redirect
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth import login, logout, authenticate
+from django.contrib import messages
+from django.views.decorators.http import require_POST
+from .models import StudentProfile, ChatHistory
+from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required, user_passes_test
+
+# -------------------------
+# Student Chatbot Pages
+# -------------------------
+
+def landing(request):
+    return render(request, 'landing.html')
+
+@login_required
+def home(request):
+    return redirect("landing")
+
+def _find_faq_answer(query):
+    file_path = os.path.join(os.path.dirname(__file__), "data", "faq.json")
+    with open(file_path, "r", encoding="utf-8") as faq_file:
+        faq_data = json.load(faq_file)
+
+    normalized_query = " ".join(re.findall(r"[a-z0-9]+", query.lower()))
+    padded_query = f" {normalized_query} "
+    best_intent = None
+    best_score = 0
+
+    for intent in faq_data["intents"]:
+        score = 0
+        for keyword in intent["keywords"]:
+            normalized_keyword = " ".join(re.findall(r"[a-z0-9]+", keyword.lower()))
+            if normalized_keyword and f" {normalized_keyword} " in padded_query:
+                score += len(normalized_keyword.split())
+        if score > best_score:
+            best_intent = intent
+            best_score = score
+
+    return best_intent if best_intent else faq_data["fallback"]
+
+
+@require_POST
+def get_response(request):
+    user_query = request.POST.get("message", "").strip()
+    if not user_query or len(user_query) > 500:
+        return JsonResponse({"error": "Enter a question of 1–500 characters."}, status=400)
+
+    answer = _find_faq_answer(user_query)
+    if request.user.is_authenticated:
+        ChatHistory.objects.create(
+            user=request.user,
+            message=user_query,
+            reply=answer["answer"],
+        )
+
+    return JsonResponse({"reply": answer["answer"], "links": answer["links"]})
+
+# -------------------------
+# Student Registration/Login
+# -------------------------
+
+def register_view(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            user.save()  # Ensure user is saved
+            # Create default profile
+            StudentProfile.objects.create(user=user, student_id='N/A', department='N/A', year=0)
+            messages.success(request, "Account created successfully! You can login now.")
+            return redirect('login')
+        else:
+            messages.error(request, "Please correct the error below.")
+    else:
+        form = UserCreationForm()
+    return render(request, 'registration.html', {'form': form})
+
+def login_view(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(username=username, password=password)
+            if user is not None:
+                login(request, user)
+                return redirect('home')
+            else:
+                messages.error(request, "Invalid username or password.")
+        else:
+            messages.error(request, "Invalid username or password.")
+    else:
+        form = AuthenticationForm()
+    return render(request, 'login.html', {'form': form})
+
+def logout_view(request):
+    logout(request)
+    return redirect('landing')
+
+# -------------------------
+# Admin Pages
+# -------------------------
+
+def admin_required(user):
+    return user.is_staff
+
+def admin_login(request):
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == "POST":
+        if form.is_valid() and form.get_user().is_staff:
+            login(request, form.get_user())
+            return redirect('admin_dashboard')
+        messages.error(request, "Invalid administrator username or password.")
+    return render(request, 'chatbot/admin_login.html', {'form': form})
+
+def admin_logout(request):
+    logout(request)
+    return redirect('admin_login')
+
+@user_passes_test(admin_required, login_url='admin_login')
+def admin_dashboard(request):
+    total_users = StudentProfile.objects.count()
+    total_chats = ChatHistory.objects.count()
+    return render(request, 'chatbot/admin_dashboard.html', {'total_users': total_users, 'total_chats': total_chats})
+
+@user_passes_test(admin_required, login_url='admin_login')
+def admin_users(request):
+    users = StudentProfile.objects.all()
+    return render(request, 'chatbot/admin_users.html', {'users': users})
+
+@user_passes_test(admin_required, login_url='admin_login')
+def admin_chats(request):
+    chats = ChatHistory.objects.all().order_by('-timestamp')
+    return render(request, 'chatbot/admin_chats.html', {'chats': chats})
+
+@user_passes_test(admin_required, login_url='admin_login')
+def add_user(request):
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+        email = request.POST.get("email")
+        student_id = request.POST.get("student_id")
+        department = request.POST.get("department")
+        year = request.POST.get("year")
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists")
+        else:
+            user = User.objects.create_user(username=username, password=password, email=email)
+            user.save()
+            StudentProfile.objects.create(user=user, student_id=student_id, department=department, year=year)
+            messages.success(request, "User added successfully")
+            return redirect('admin_users')
+
+    return render(request, 'chatbot/add_user.html')
+
+
+def about(request):
+    return render(request, 'about.html')

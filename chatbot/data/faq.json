@@ -1,0 +1,204 @@
+{
+  "fallback": {
+    "answer": "I couldn't find a verified answer for that yet. Try asking about admissions, programs, fees, exams, results, campus facilities, location, or contact details. For anything time-sensitive, use the official MIC website or contact the college directly.",
+    "links": [
+      {
+        "label": "MIC official website",
+        "url": "https://www.mictech.edu.in/"
+      },
+      {
+        "label": "Contact MIC",
+        "url": "https://www.mictech.edu.in/contact"
+      }
+    ]
+  },
+  "intents": [
+    {
+      "keywords": ["hi", "hello", "hey", "good morning", "good afternoon"],
+      "answer": "Hello! I'm the MIC College information assistant. Ask me about programs, admissions, examinations, campus facilities, or how to contact the college.",
+      "links": []
+    },
+    {
+      "keywords": ["about MIC", "about college", "history", "established", "founded"],
+      "answer": "DVR & Dr. HS MIC College of Technology is in Kanchikacherla, Andhra Pradesh. The college's official site says it began in 2002 and describes it as autonomous, approved by AICTE, permanently affiliated to JNTUK, and accredited NAAC A+ (3.4/4 for five years from 2024). Check the official site for current institutional information.",
+      "links": [
+        {
+          "label": "About MIC",
+          "url": "https://www.mictech.edu.in/about-college"
+        },
+        {
+          "label": "MIC official website",
+          "url": "https://www.mictech.edu.in/"
+        }
+      ]
+    },
+    {
+      "keywords": ["admission", "admissions", "apply", "application", "eligibility", "counselling", "counseling"],
+      "answer": "Admission dates, eligibility, entrance routes, and seat availability can change by academic year. Please confirm the current requirements directly with MIC rather than relying on an old notice.",
+      "links": [
+        {
+          "label": "MIC official website",
+          "url": "https://www.mictech.edu.in/"
+        },
+        {
+          "label": "Contact the college",
+          "url": "https://www.mictech.edu.in/contact"
+        }
+      ]
+    },
+    {
+      "keywords": ["course", "courses", "program", "programs", "branch", "branches", "undergraduate", "postgraduate", "engineering", "computer science", "computer engineering", "machine learning", "data science", "BTech", "MTech", "diploma", "MBA", "MCA", "CSE", "ECE", "EEE", "civil", "mechanical", "information technology", "AI DS", "AI ML"],
+      "answer": "The official college site describes undergraduate engineering programs including CSE, ECE, EEE, Mechanical, Civil, IT, AI & Data Science, and AI & Machine Learning; postgraduate programs including M.Tech specializations, MCA, and MBA; and diploma programs. Program availability can change, so confirm the current intake and course list with MIC.",
+      "links": [
+        {
+          "label": "Programs offered",
+          "url": "https://www.mictech.edu.in/courses-offered"
+        },
+        {
+          "label": "About MIC",
+          "url": "https://www.mictech.edu.in/about-college"
+        }
+      ]
+    },
+    {
+      "keywords": ["fee", "fees", "tuition", "scholarship", "cost"],
+      "answer": "I don't have a verified current fee schedule. Fees and scholarship rules may vary by course and admission category; please check the latest information with the college before making a payment.",
+      "links": [
+        {
+          "label": "MIC official website",
+          "url": "https://www.mictech.edu.in/"
+        },
+        {
+          "label": "Contact the college",
+          "url": "https://www.mictech.edu.in/contact"
+        }
+      ]
+    },
+    {
+      "keywords": ["exam", "exams", "examination", "timetable", "schedule", "hall ticket", "downloads"],
+      "answer": "The MIC examinations portal publishes examination notices, schedules, results, and downloads. Open the official portal for the latest updates. Never share your password or hall-ticket credentials in this chat.",
+      "links": [
+        {
+          "label": "MIC examinations portal",
+          "url": "https://exams.mictech.ac.in/Login.aspx"
+        }
+      ]
+    },
+    {
+      "keywords": ["result", "results", "marks", "grades", "revaluation", "supplementary"],
+      "answer": "Use the official MIC examinations portal to view results and related notices. I can't access personal student records; sign in only on the official portal and do not send credentials here.",
+      "links": [
+        {
+          "label": "MIC results and examinations",
+          "url": "https://exams.mictech.ac.in/Login.aspx"
+        }
+      ]
+    },
+    {
+      "keywords": ["campus", "facility", "facilities", "library", "computer lab", "laboratory", "labs", "canteen", "conference hall", "photos", "gallery", "hostel", "sports"],
+      "answer": "MIC's official gallery includes campus-tour, computer-lab, library, practicals, canteen, and conference-hall photos. For details that are not published there, such as current hostel or facility arrangements, contact the college directly.",
+      "links": [
+        {
+          "label": "Official campus gallery",
+          "url": "https://www.mictech.edu.in/gallery"
+        },
+        {
+          "label": "Contact the college",
+          "url": "https://www.mictech.edu.in/contact"
+        }
+      ]
+    },
+    {
+      "keywords": ["location", "where", "address", "directions", "route", "map", "reach", "situated", "located"],
+      "answer": "DVR & Dr. HS MIC College of Technology is at NH 9, Vijayawada–Hyderabad Highway, Kanchikacherla, NTR District, Andhra Pradesh 521180. Open directions using the map link below.",
+      "links": [
+        {
+          "label": "Open location in Google Maps",
+          "url": "https://www.google.com/maps/search/?api=1&query=DVR%20%26%20Dr.%20HS%20MIC%20College%20of%20Technology%2C%20Kanchikacherla%2C%20Andhra%20Pradesh%20521180"
+        },
+        {
+          "label": "Official contact page",
+          "url": "https://www.mictech.edu.in/contact"
+        }
+      ]
+    },
+    {
+      "keywords": ["contact", "phone", "telephone", "call", "email", "office"],
+      "answer": "The official contact page lists +91 73826 16824 and office@mictech.ac.in. The college address is NH 9, Vijayawada–Hyderabad Highway, Kanchikacherla, NTR District, Andhra Pradesh 521180.",
+      "links": [
+        {
+          "label": "Call +91 73826 16824",
+          "url": "tel:+917382616824"
+        },
+        {
+          "label": "Email office@mictech.ac.in",
+          "url": "mailto:office@mictech.ac.in"
+        },
+        {
+          "label": "Official contact page",
+          "url": "https://www.mictech.edu.in/contact"
+        }
+      ]
+    },
+    {
+      "keywords": ["accreditation", "accredited", "NAAC", "AICTE", "autonomous", "affiliation", "affiliated", "JNTUK"],
+      "answer": "According to MIC's official About page, the college is autonomous, approved by AICTE, permanently affiliated to JNTUK, and holds NAAC A+ accreditation with 3.4/4 for five years from 2024. Refer to the official page for current accreditation details.",
+      "links": [
+        {
+          "label": "Official About MIC page",
+          "url": "https://www.mictech.edu.in/about-college"
+        }
+      ]
+    },
+    {
+      "keywords": ["placement", "placements", "recruiter", "recruiters", "career", "job", "jobs", "internship"],
+      "answer": "For current placement statistics, recruiters, and internship information, please use MIC's official website or contact the college. I don't have a verified current placement report to quote.",
+      "links": [
+        {
+          "label": "MIC official website",
+          "url": "https://www.mictech.edu.in/"
+        },
+        {
+          "label": "Contact the college",
+          "url": "https://www.mictech.edu.in/contact"
+        }
+      ]
+    },
+    {
+      "keywords": ["cutoff", "cut off", "rank", "ranks", "entrance"],
+      "answer": "Cut-offs vary by course, admission category, and year. Check the current official admission information first; third-party college listings can be useful for background but may not be up to date.",
+      "links": [
+        {
+          "label": "MIC official website",
+          "url": "https://www.mictech.edu.in/"
+        },
+        {
+          "label": "Careers360 college listing",
+          "url": "https://www.careers360.com/colleges/devineni-venkata-ramana-and-dr-hima-sekhar-mic-college-of-technology-krishna/cut-off"
+        },
+        {
+          "label": "CollegeDunia listing",
+          "url": "https://collegedunia.com/college/28576-mic-college-of-technology-krishna"
+        },
+        {
+          "label": "CollegeDekho listing",
+          "url": "https://www.collegedekho.com/colleges/mic-college-of-technology"
+        }
+      ]
+    },
+    {
+      "keywords": ["instagram", "social media", "social", "updates", "announcement", "announcements", "events", "event"],
+      "answer": "For recent campus updates and announcements, follow MIC's official Instagram account and check the college website.",
+      "links": [
+        {
+          "label": "MIC on Instagram",
+          "url": "https://www.instagram.com/miccollegeoftechnology/"
+        },
+        {
+          "label": "MIC official website",
+          "url": "https://www.mictech.edu.in/"
+        }
+      ]
+    }
+  ]
+}
